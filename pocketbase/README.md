@@ -21,6 +21,21 @@ Run `node --test tests/pocketbase-schema.test.js` from the database root to
 compare business collection names, fields and types with `tables.sql`
 (requires Node.js and the SQLite CLI).
 
+## Applying collection changes
+
+PocketBase's `Required` option on a number field means non-zero, and on a text
+field means non-empty. SQLite `NOT NULL` permits both zero and empty text. To
+preserve MMEX values, the PocketBase baseline therefore leaves these fields
+optional: `CHECKINGACCOUNT_V1.TRANSAMOUNT`,
+`BILLSDEPOSITS_V1.TRANSAMOUNT`, `BUDGETTABLE_V1.AMOUNT`,
+`STOCK_V1.PURCHASEPRICE`, `STOCK_V1.CURRENTPRICE`,
+`STOCKHISTORY_V1.VALUE`, and `INFOTABLE_V1.INFOVALUE`. Optional PocketBase
+number fields still default to numeric zero. For an existing instance, update
+these field settings manually in the PocketBase Dashboard.
+
+PocketMMEX does not change collection schemas: its signed-in user token is for
+records, while collection updates require PocketBase superuser privileges.
+
 Existing PocketBase v1 instances may be marked v21 by WebApp administrator setup
 after a collection and field-type check. This is a schema-baseline transition,
 not execution of SQLite's v20/v21 data repairs. Back up and stop other clients
