@@ -38,11 +38,16 @@ erDiagram
     BUDGETYEAR_V1 ||--o{ BUDGETTABLE_V1 : "BUDGETYEARID"
     CHECKINGACCOUNT_V1 ||--o{ SPLITTRANSACTIONS_V1 : "TRANSID"
     CHECKINGACCOUNT_V1 ||--o{ TRANSLINK_V1 : "CHECKINGACCOUNTID"
+    TRANSLINK_V1 }|--|| STOCK_V1 : "LINKRECORDID (linktype=stock)"
+    TRANSLINK_V1 }|--|| ASSETS_V1 : "LINKRECORDID (linktype=asset)"
     CHECKINGACCOUNT_V1 ||--o{ SHAREINFO_V1 : "CHECKINGACCOUNTID"
     BILLSDEPOSITS_V1 ||--o{ BUDGETSPLITTRANSACTIONS_V1 : "TRANSID"
     STOCK_V1 ||--o{ STOCKHISTORY_V1 : "SYMBOL"
-    ASSETS_V1 ||--o{ TRANSLINK_V1 : "ASSETID (via LINKRECORDID)"
-    STOCK_V1 ||--o{ TRANSLINK_V1 : "STOCKID (via LINKRECORDID)"
+    ATTACHMENT_V1 }|--|| CHECKINGACCOUNT_V1 : "REFID (linktype=transaction)"
+    ATTACHMENT_V1 }|--|| BILLSDEPOSITS_V1 : "REFID (linktype=scheduled)"
+    ATTACHMENT_V1 }|--|| STOCK_V1 : "REFID (linktype=stock)"
+    ATTACHMENT_V1 }|--|| ASSETS_V1 : "REFID (linktype=asset)"
+    CUSTOMFIELD_V1 ||--o{ CUSTOMFIELDDATA_V1 : "FIELDID"
     TAG_V1 ||--o{ TAGLINK_V1 : "TAGID"
 
     ACCOUNTLIST_V1 {
@@ -308,6 +313,70 @@ These relations use text-based type fields instead of foreign keys, so the datab
 | `ATTACHMENT` → target record | `ATTACHMENT.REFTYPE` | `ATTACHMENT.REFID` |
 | `CHECKINGACCOUNT` → linked asset/stock | `TRANSLINK.LINKTYPE` | `TRANSLINK.LINKRECORDID` |
 | `TAG` → tagged record | `TAGLINK.REFTYPE` | `TAGLINK.REFID` |
+
+## ER Diagram by Account Type
+
+The full ER diagram above shows all relations. The following sub-diagrams break it down by account type, showing how different account types connect to transactions and related tables.
+
+### Regular Accounts (Cash, Checking, Credit Card, Loan)
+
+These accounts link to regular transactions (cash ledger) via `ACCOUNTLIST_V1.ACCOUNTID`:
+
+```mermaid
+erDiagram
+    ACCOUNTLIST_V1 ||--o{ CHECKINGACCOUNT_V1 : "ACCOUNTID"
+    ACCOUNTLIST_V1 ||--o{ BILLSDEPOSITS_V1 : "ACCOUNTID|TOACCOUNTID"
+    CATEGORY_V1 ||--o{ CHECKINGACCOUNT_V1 : "CATEGID"
+    PAYEE_V1 ||--o{ CHECKINGACCOUNT_V1 : "PAYEEID"
+    CHECKINGACCOUNT_V1 ||--o{ SPLITTRANSACTIONS_V1 : "TRANSID"
+    ATTACHMENT_V1 }|--|| CHECKINGACCOUNT_V1 : "REFID (linktype=transaction)"
+```
+
+### Investment Accounts (Investment type)
+
+Investment accounts (`ACCOUNTTYPE = 'Investment'`) link to **both** regular transactions (cash ledger for deposits/withdrawals) and stock/investment data:
+
+```mermaid
+erDiagram
+    ACCOUNTLIST_V1 ||--o{ STOCK_V1 : "HELDAT"
+    ACCOUNTLIST_V1 ||--o{ CHECKINGACCOUNT_V1 : "ACCOUNTID"
+    CHECKINGACCOUNT_V1 ||--o{ TRANSLINK_V1 : "CHECKINGACCOUNTID"
+    TRANSLINK_V1 }|--|| STOCK_V1 : "LINKRECORDID (linktype=stock)"
+    TRANSLINK_V1 }|--|| ASSETS_V1 : "LINKRECORDID (linktype=asset)"
+    CHECKINGACCOUNT_V1 ||--o{ SHAREINFO_V1 : "CHECKINGACCOUNTID"
+    STOCK_V1 ||--o{ STOCKHISTORY_V1 : "SYMBOL"
+    ATTACHMENT_V1 }|--|| STOCK_V1 : "REFID (linktype=stock)"
+    ATTACHMENT_V1 }|--|| ASSETS_V1 : "REFID (linktype=asset)"
+```
+
+The investment flow: `Account → Stock position (STOCK_V1)` + `Transaction → Share trade (SHAREINFO_V1)` via `TRANSLINK_V1`.
+
+### Scheduled Transactions (Bills/Deposits)
+
+Scheduled transactions can be linked to any account type, including Investment accounts for recurring dividends/deposits:
+
+```mermaid
+erDiagram
+    ACCOUNTLIST_V1 ||--o{ BILLSDEPOSITS_V1 : "ACCOUNTID|TOACCOUNTID"
+    CATEGORY_V1 ||--o{ BUDGETSPLITTRANSACTIONS_V1 : "CATEGID"
+    PAYEE_V1 ||--o{ BILLSDEPOSITS_V1 : "PAYEEID"
+    BILLSDEPOSITS_V1 ||--o{ BUDGETSPLITTRANSACTIONS_V1 : "TRANSID"
+    ATTACHMENT_V1 }|--|| BILLSDEPOSITS_V1 : "REFID (linktype=scheduled)"
+```
+
+### Custom Fields & Tags
+
+Custom fields and tags are polymorphic — they can link to transactions, scheduled transactions, stocks, or assets via text-based type fields:
+
+```mermaid
+erDiagram
+    CUSTOMFIELD_V1 ||--o{ CUSTOMFIELDDATA_V1 : "FIELDID"
+    TAG_V1 ||--o{ TAGLINK_V1 : "TAGID"
+    CHECKINGACCOUNT_V1 ||--o{ TRANSLINK_V1 : "CHECKINGACCOUNTID"
+    ATTACHMENT_V1 }|--|| CHECKINGACCOUNT_V1 : "REFID"
+    ATTACHMENT_V1 }|--|| STOCK_V1 : "REFID"
+    ATTACHMENT_V1 }|--|| ASSETS_V1 : "REFID"
+```
 
 ## MMEX Stock v2 Changes
 
