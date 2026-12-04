@@ -12,10 +12,6 @@ from SQLite. See [PocketBase maintenance](pocketbase/README.md).
 
 ## Schema Diagram
 
-A clickable ER diagram links to the interactive version on [dbdiagram.io](https://dbdiagram.io/d/640ba8f4296d97641d871522).
-
-[![ER diagram](tables.png)](https://dbdiagram.io/d/640ba8f4296d97641d871522)
-
 The full Mermaid ER diagram with all table attributes follows below.
 
 ```mermaid
