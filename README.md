@@ -299,12 +299,14 @@ erDiagram
 
 ### Relations Not Implemented at SQL Level
 
-Some relationships are determined by text type fields rather than foreign keys:
+These relations use text-based type fields instead of foreign keys, so the database cannot enforce them at the SQL level:
 
-* `CUSTOMFIELDDATA.REFID` — depends on `CUSTOMFIELD.REFTYPE`
-* `ATTACHMENT.REFID` — depends on `ATTACHMENT.REFTYPE`
-* `TRANSLINK.LINKRECORDID` — depends on `TRANSLINK.LINKTYPE`
-* `TAGLINK.REFID` — depends on `TAGLINK.REFTYPE`
+| Relation | Type Field | ID Field |
+|----------|-----------|----------|
+| `CUSTOMFIELD` → `CUSTOMFIELDDATA` | `CUSTOMFIELD.REFTYPE` | `CUSTOMFIELDDATA.REFID` |
+| `ATTACHMENT` (any ref) | `ATTACHMENT.REFTYPE` | `ATTACHMENT.REFID` |
+| `CHECKINGACCOUNT` → linked asset/stock | `TRANSLINK.LINKTYPE` | `TRANSLINK.LINKRECORDID` |
+| `TAG` → any ref | `TAGLINK.REFTYPE` | `TAGLINK.REFID` |
 
 ## Initialization
 
