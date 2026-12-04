@@ -307,6 +307,18 @@ These relations use text-based type fields instead of foreign keys, so the datab
 | `CHECKINGACCOUNT` → linked asset/stock | `TRANSLINK.LINKTYPE` | `TRANSLINK.LINKRECORDID` |
 | `TAG` → tagged record | `TAGLINK.REFTYPE` | `TAGLINK.REFID` |
 
+## MMEX Stock v2 Changes
+
+MMEX Stock v2 introduces significant changes to investment account management:
+
+* **Deprecation of Shares Account**: Replaced by Cash Ledger within each Investment Account. Historical Share Accounts remain for backward compatibility.
+* **Buy/Sell Transactions**: Stock trades now use explicit Buy and Sell transaction codes, while cash movements are recorded as Withdrawals and Deposits in the Cash Ledger.
+* **Deductible Commission Splits**: Commission fees are properly tracked per transaction via `STOCK_V1.COMMISSION` and `SHAREINFO_V1.SHARECOMMISSION`, enabling accurate cost basis calculation.
+* **LOT-based Trade Tracking**: Each transaction can be linked to a specific lot via `SHAREINFO_V1.SHARELOT`, supporting FIFO/LIFO strategies and precise capital gains reporting.
+* **Refined Transfer Concept**: Position trades now directly update the Cash Ledger with actual values.
+
+For details, see [MMEX Blog: Stock v2 Preview](https://moneymanagerex.org/blog/mmex-stock-v2-preview-and-changes/).
+
 ## Initialization
 
 Initial category / subcategory hierarchy:
