@@ -370,11 +370,9 @@ erDiagram
     ACCOUNTLIST_V1 ||--o{ CHECKINGACCOUNT_V1 : "ACCOUNTID"
     CHECKINGACCOUNT_V1 ||--o{ TRANSLINK_V1 : "CHECKINGACCOUNTID"
     TRANSLINK_V1 }|--|| STOCK_V1 : "LINKRECORDID (linktype=stock)"
-    TRANSLINK_V1 }|--|| ASSETS_V1 : "LINKRECORDID (linktype=asset)"
     CHECKINGACCOUNT_V1 ||--o{ SHAREINFO_V1 : "CHECKINGACCOUNTID"
     STOCK_V1 ||--o{ STOCKHISTORY_V1 : "SYMBOL"
     ATTACHMENT_V1 }|--|| STOCK_V1 : "REFID (linktype=stock)"
-    ATTACHMENT_V1 }|--|| ASSETS_V1 : "REFID (linktype=asset)"
 ```
 
 The investment flow: `Account → Stock position (STOCK_V1)` + `Transaction → Share trade (SHAREINFO_V1)` via `TRANSLINK_V1`.
