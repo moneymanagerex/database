@@ -328,6 +328,38 @@ erDiagram
     ATTACHMENT_V1 }|--|| CHECKINGACCOUNT_V1 : "REFID (linktype=transaction)"
 ```
 
+### Asset Accounts (Asset type)
+
+Asset accounts (`ACCOUNTTYPE = 'Asset'`) track physical or valuable assets
+(house, car, jewellery, etc.). Unlike other account types, assets are matched
+to their account **by name** (`ASSETNAME` = `ACCOUNTNAME`, case-insensitive),
+not by a foreign key column.
+
+Transactions linked via `TRANSLINK_V1` serve two purposes:
+
+* **Cost events** (Withdrawal / Deposit): adjust the asset's cost basis —
+  e.g. maintenance, insurance, improvements, or partial disposal.
+* **Manual revaluation** (self-transfer where `CHECKINGACCOUNTID == TOACCOUNTID`):
+  directly sets the asset's market value to `TOTRANSAMOUNT`. This is how MMEX
+  desktop lets users record an appraisal without affecting the cash ledger.
+
+Between transaction dates, automatic revaluation is applied using
+`VALUECHANGE` + `VALUECHANGERATE` with daily exponential compounding:
+`value *= exp(±rate / 36500 × days)`.
+
+```mermaid
+erDiagram
+    ACCOUNTLIST_V1 ||--o{ CHECKINGACCOUNT_V1 : "ACCOUNTID"
+    CHECKINGACCOUNT_V1 ||--o{ TRANSLINK_V1 : "CHECKINGACCOUNTID"
+    TRANSLINK_V1 }|--|| ASSETS_V1 : "LINKRECORDID (linktype=asset)"
+    ATTACHMENT_V1 }|--|| ASSETS_V1 : "REFID (linktype=asset)"
+```
+
+The asset flow: `Account (name match) → Asset (ASSETS_V1)` + `Transaction → TRANSLINK_V1 → Asset`.
+The pair `(balance.first, balance.second)` returned by `AssetModel::get_data_value()`
+represents *(cost basis, current market value)* after applying all linked
+transactions and exponential revaluation up to today.
+
 ### Investment Accounts (Investment type)
 
 Investment accounts (`ACCOUNTTYPE = 'Investment'`) link to **both** regular transactions (cash ledger for deposits/withdrawals) and stock/investment data:
