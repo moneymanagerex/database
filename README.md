@@ -23,7 +23,7 @@ The full Mermaid ER diagram with all table attributes follows below.
 erDiagram
     ACCOUNTLIST_V1 ||--o{ CHECKINGACCOUNT_V1 : "ACCOUNTID"
     ACCOUNTLIST_V1 ||--o{ BILLSDEPOSITS_V1 : "ACCOUNTID|TOACCOUNTID"
-    ACCOUNTLIST_V1 ||--o{ ASSETS_V1 : "HELDAT"
+    ACCOUNTLIST_V1 ||..o{ ASSETS_V1 : "ASSETNAME=ACCOUNTNAME (name match)"
     ACCOUNTLIST_V1 ||--o{ STOCK_V1 : "HELDAT"
     CURRENCYFORMATS_V1 ||--o{ ACCOUNTLIST_V1 : "CURRENCYID"
     CURRENCYFORMATS_V1 ||--o{ CURRENCYHISTORY_V1 : "CURRENCYID"
@@ -355,6 +355,7 @@ Between transaction dates, automatic revaluation is applied using
 ```mermaid
 erDiagram
     ACCOUNTLIST_V1 ||--o{ CHECKINGACCOUNT_V1 : "ACCOUNTID"
+    ACCOUNTLIST_V1 ||..o{ ASSETS_V1 : "ASSETNAME=ACCOUNTNAME (name match)"
     CHECKINGACCOUNT_V1 ||--o{ TRANSLINK_V1 : "CHECKINGACCOUNTID"
     TRANSLINK_V1 }|--|| ASSETS_V1 : "LINKRECORDID (linktype=asset)"
     ATTACHMENT_V1 }|--|| ASSETS_V1 : "REFID (linktype=asset)"
