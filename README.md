@@ -1,5 +1,10 @@
-database
-========
+---
+layout: default
+title: Database
+permalink: /
+---
+
+# Database
 
 ## Schema
 
