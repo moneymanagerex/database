@@ -1,0 +1,7 @@
+title: Database
+description: Database interface for Money Manager Ex
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-seo-tag
+  - jekyll-optional-front-matter
+  - jekyll-readme-index

@@ -1,0 +1,15 @@
+/* Mermaid ER diagram styling */
+.mermaid {
+  overflow-x: auto;
+  margin: 1em 0;
+  padding: 0.5em 0;
+}
+
+.mermaid svg {
+  max-width: none;
+}
+
+/* Ensure wide diagrams scroll horizontally instead of shrinking */
+.mermaid svg[width] {
+  min-width: unset;
+}
