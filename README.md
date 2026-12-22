@@ -333,6 +333,23 @@ erDiagram
     ATTACHMENT_V1 }|--|| CHECKINGACCOUNT_V1 : "REFID (linktype=transaction)"
 ```
 
+#### Credit Card and Loan account semantics
+
+Credit Card and Loan accounts use the same `CHECKINGACCOUNT_V1` ledger and
+`TRANSCODE` values as Cash and Checking accounts. `ACCOUNTTYPE` describes the
+account's role; it does not introduce a separate transaction table or a new
+transaction code. Balances retain MMEX's signed account convention, so a
+negative balance commonly represents an amount owed. A transfer from a bank
+account to a Credit Card or Loan account is a transfer between accounts, not
+income or expense by itself. Purchases and other withdrawals on a Credit Card
+remain withdrawals on that account and can carry normal category/payee data.
+
+`CREDITLIMIT`, `INTERESTRATE`, `PAYMENTDUEDATE`, and `MINIMUMPAYMENT` are
+account-level metadata for credit and repayment context; they do not change
+the ledger transaction shape. Reports should show liability balances with
+their sign or clearly label the amount owed, and should keep payments/transfers
+separate from spending to avoid counting debt repayment as new expense.
+
 ### Asset Accounts (Asset type)
 
 Asset accounts (`ACCOUNTTYPE = 'Asset'`) track physical or valuable assets
